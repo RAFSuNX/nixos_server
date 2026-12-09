@@ -36,6 +36,7 @@
             ./modules/longhorn.nix
             ./modules/security.nix
             ./modules/doppler.nix
+            ./modules/netbird.nix
             # SSH keys from config.nix — not in git
             { users.users.${cfg.adminUser}.openssh.authorizedKeys.keys = cfg.sshKeys.${hostname}; }
           ];

@@ -3,7 +3,7 @@
 {
   networking.firewall = {
     allowedTCPPorts   = [ 22 ];
-    trustedInterfaces = [ "tailscale0" ];
+    trustedInterfaces = [ "tailscale0" "netbird-wt0" ];
   };
 
   boot.kernel.sysctl = {

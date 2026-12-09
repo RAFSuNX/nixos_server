@@ -7,6 +7,7 @@
 # Doppler secrets this module expects:
 #   K3S_TOKEN               — k3s cluster join token
 #   TAILSCALE_AUTH_KEY      — Tailscale auth key for initial node registration
+#   NETBIRD_SETUP_KEY       — Netbird setup key for initial node registration
 #   CLUSTER_SSH_PRIVATE_KEY — Ed25519 private key shared across all nodes
 #   CLUSTER_SSH_PUB_KEY     — Corresponding public key (authorizes inter-node SSH)
 
@@ -21,7 +22,7 @@
   systemd.services.doppler-secrets = {
     description = "Fetch secrets from Doppler";
     wantedBy    = [ "multi-user.target" ];
-    before      = [ "tailscaled.service" "tailscaled-autoconnect.service" "k3s.service" ];
+    before      = [ "tailscaled.service" "tailscaled-autoconnect.service" "k3s.service" "netbird-wt0.service" ];
     after       = [ "network-online.target" ];
     wants       = [ "network-online.target" ];
 
@@ -38,6 +39,7 @@
         # Fetch all values first — if any fail, nothing gets written
         k3s_token=$(fetch K3S_TOKEN)
         ts_authkey=$(fetch TAILSCALE_AUTH_KEY)
+        nb_setupkey=$(fetch NETBIRD_SETUP_KEY)
         cluster_key=$(fetch CLUSTER_SSH_PRIVATE_KEY)
         cluster_pub=$(fetch CLUSTER_SSH_PUB_KEY)
 
@@ -46,6 +48,9 @@
 
         install -m600 /dev/null /run/secrets/tailscale_authkey
         printf '%s' "$ts_authkey" > /run/secrets/tailscale_authkey
+
+        install -m600 /dev/null /run/secrets/netbird_setup_key
+        printf '%s' "$nb_setupkey" > /run/secrets/netbird_setup_key
 
         mkdir -p /home/${adminUser}/.ssh
         chown ${adminUser}:users /home/${adminUser}/.ssh

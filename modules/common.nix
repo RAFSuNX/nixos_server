@@ -30,7 +30,7 @@
     enable    = true;
     maxretry  = 2;
     bantime   = "-1";
-    ignoreIP  = [ "100.64.0.0/10" "127.0.0.1/8" ];  # Tailscale CGNAT range
+    ignoreIP  = [ "100.64.0.0/10" "10.10.0.0/24" "127.0.0.1/8" ];  # Tailscale CGNAT range, Netbird range
     jails.sshd.settings = {
       enabled = true;
       port    = "ssh";
