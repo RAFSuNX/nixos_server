@@ -8,6 +8,11 @@
 # /run/secrets/netbird_setup_key before this service starts.
 
 {
+  # Lets these nodes act as exit nodes (enables IP forwarding for the routing
+  # peer role). Who can actually use them is restricted on the Netbird account
+  # side (route scoped to the personal-devices group), not here.
+  services.netbird.useRoutingFeatures = "server";
+
   services.netbird.clients.wt0 = {
     port = 51820;
 
