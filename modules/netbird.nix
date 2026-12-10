@@ -46,5 +46,11 @@
   systemd.services.netbird-wt0 = {
     after = [ "doppler-secrets.service" ];
     wants = [ "doppler-secrets.service" ];
+
+    # Without these, the embedded netbird-ssh server can authenticate a
+    # session (JWT identity checks out) but can't actually impersonate the
+    # local user to spawn their shell — it silently runs `-nologin` instead
+    # and the session closes in a few ms.
+    serviceConfig.AmbientCapabilities = [ "CAP_SETUID" "CAP_SETGID" ];
   };
 }
