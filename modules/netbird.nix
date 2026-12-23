@@ -17,12 +17,12 @@
     port = 51820;
 
     login = {
-      enable       = true;
+      enable = true;
       setupKeyFile = "/run/secrets/netbird_setup_key";
     };
 
-    openFirewall         = true;  # WireGuard port, for direct (non-relayed) connections
-    openInternalFirewall = true;  # traffic on the netbird-wt0 interface itself
+    openFirewall = true; # WireGuard port, for direct (non-relayed) connections
+    openInternalFirewall = true; # traffic on the netbird-wt0 interface itself
 
     # Kernel-mode WireGuard was observed to silently wedge Linux-to-Linux P2P
     # (relay/signal report "Connected" but the handshake never completes).
@@ -32,9 +32,9 @@
     # No NB_MTU equivalent exists; MTU needs `netbird-wt0 up --mtu <n>` by hand
     # if jumbo frames are ever needed here.
     environment = {
-      NB_WG_KERNEL_DISABLED       = "true";
+      NB_WG_KERNEL_DISABLED = "true";
       NB_FORCE_USERSPACE_FIREWALL = "true";
-      NB_LAZY_CONN                = "off";
+      NB_LAZY_CONN = "off";
     };
 
     # Declarative MTU — writes /etc/netbird-wt0/config.d/50-nixos.json,

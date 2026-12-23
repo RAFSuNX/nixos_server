@@ -21,18 +21,23 @@
 
   systemd.services.doppler-secrets = {
     description = "Fetch secrets from Doppler";
-    wantedBy    = [ "multi-user.target" ];
-    before      = [ "tailscaled.service" "tailscaled-autoconnect.service" "k3s.service" "netbird-wt0.service" ];
-    after       = [ "network-online.target" ];
-    wants       = [ "network-online.target" ];
+    wantedBy = [ "multi-user.target" ];
+    before = [
+      "tailscaled.service"
+      "tailscaled-autoconnect.service"
+      "k3s.service"
+      "netbird-wt0.service"
+    ];
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
 
     serviceConfig = {
-      Type             = "oneshot";
-      RemainAfterExit  = true;
-      Environment      = "HOME=/root";
-      EnvironmentFile  = "/etc/doppler-token";
-      TimeoutStartSec  = 30;
-      ExecStart        = pkgs.writeShellScript "doppler-fetch" ''
+      Type = "oneshot";
+      RemainAfterExit = true;
+      Environment = "HOME=/root";
+      EnvironmentFile = "/etc/doppler-token";
+      TimeoutStartSec = 30;
+      ExecStart = pkgs.writeShellScript "doppler-fetch" ''
         set -euo pipefail
         fetch() { ${pkgs.doppler}/bin/doppler secrets get "$1" --plain; }
 
