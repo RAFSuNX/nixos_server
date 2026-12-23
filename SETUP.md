@@ -4,7 +4,9 @@ Run these on a fresh NixOS install via serial console.
 
 ## Prerequisites
 - Fresh NixOS install (default template)
-- Doppler token ready (get from Doppler dashboard → k3s → prd → Service Tokens)
+- Doppler token ready (Doppler dashboard → your project → your environment → Service Tokens)
+- The hostname this node will use (`systema`, `systemb`, ... or a new one —
+  see the main [README](README.md#adding-a-node) if adding beyond the existing five)
 
 ---
 
@@ -16,57 +18,80 @@ echo "DOPPLER_TOKEN=dp.st.prd.xxxxxxxxxxxx" | sudo tee /etc/doppler-token
 sudo chmod 600 /etc/doppler-token
 ```
 
-### 2. Backup hardware config
+### 2. Back up the generated hardware config
 ```bash
 sudo cp /etc/nixos/hardware-configuration.nix /tmp/hardware-configuration.nix
 ```
 
-### 3. Clone config repo
+### 3. Clone this repo over /etc/nixos
 ```bash
 sudo rm -rf /etc/nixos
-sudo git clone -b server-nixos https://github.com/RAFSuNX/server-hub.git /etc/nixos
+sudo git clone <your-repo-url> /etc/nixos
 ```
 
-### 4. Restore hardware config
-```bash
-sudo cp /tmp/hardware-configuration.nix /etc/nixos/hosts/systema/hardware-configuration.nix
-```
-> For systemb/systemc replace `systema` with the correct hostname.
+### 4. Place local machine config
+`config.nix` and `hardware-configuration.nix` live outside the repo, at
+`/etc/local/` — see [README: Local Machine Config](README.md#local-machine-config)
+for why.
 
-### 5. Create config.nix
 ```bash
-sudo cp /etc/nixos/config.nix.example /etc/nixos/config.nix
-sudo nano /etc/nixos/config.nix
+sudo mkdir -p /etc/local
+sudo cp /tmp/hardware-configuration.nix /etc/local/hardware-configuration.nix
 ```
 
-See `config.nix.example` for the format. Fill in your real values.
-
-### 6. Stage untracked files and rebuild
+If this is the first node in the cluster:
 ```bash
-cd /etc/nixos
-sudo git add -f config.nix hosts/systema/hardware-configuration.nix
-sudo nixos-rebuild switch --flake /etc/nixos#systema
+sudo cp /etc/nixos/config.nix.example /etc/local/config.nix
+sudo nano /etc/local/config.nix
+```
+
+If joining an existing cluster, `config.nix` is shared across all nodes —
+copy the current one from any existing node instead of starting from the
+template:
+```bash
+scp existing-node:/etc/local/config.nix /tmp/config.nix
+sudo mv /tmp/config.nix /etc/local/config.nix
+```
+Then add this node's hostname to `nodeIPs` (placeholder IP is fine for now),
+`workerNodes` if it's a worker, and its SSH public key under `sshKeys`.
+
+### 5. Rebuild
+```bash
+sudo nixos-rebuild switch --flake /etc/nixos#<hostname> --impure
 ```
 
 ---
 
 ## After Rebuild
 
-### 7. Update nodeIPs with real Tailscale IP
+### 6. Update nodeIPs with the real Tailscale IP
 Once Tailscale connects, get the assigned IP:
 ```bash
 sudo tailscale ip
 ```
 
-Update `nodeIPs.systema` in `/etc/nixos/config.nix` with the real IP, then rebuild again:
+Update `nodeIPs.<hostname>` in `/etc/local/config.nix` with the real IP on
+**this node**, then rebuild again:
 ```bash
-sudo nixos-rebuild switch --flake /etc/nixos#systema
+sudo nixos-rebuild switch --flake /etc/nixos#<hostname> --impure
 ```
 
-### 8. Verify everything is up
+`config.nix` is per-node local config, not synced between nodes — if other
+nodes need to know this one's IP (they do, for `networking.hosts` and the TLS
+SANs), copy the updated file to each of them too.
+
+### 7. Verify everything is up
 ```bash
 sudo systemctl status doppler-secrets
 sudo systemctl status tailscaled
 sudo systemctl status k3s
 sudo fail2ban-client status sshd
+kubectl get nodes
+```
+
+### 8. If this node is a worker
+Apply its display role label once it shows `Ready` (kubelet can't set this
+one at bootstrap — see [README: Node Roles](README.md#node-roles)):
+```bash
+kubectl label node <hostname> node-role.kubernetes.io/worker=true
 ```

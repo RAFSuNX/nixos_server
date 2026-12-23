@@ -1,20 +1,14 @@
 # =============================================================================
 # NixOS Cluster Flake
 # =============================================================================
-# Five-node aarch64 cluster.
-#
-# Nodes:
-#   - systema  (k3s init / control-plane / etcd)
-#   - systemb  (k3s join / control-plane / etcd)
-#   - systemc  (k3s join / control-plane / etcd)
-#   - systemd  (k3s worker)
-#   - systeme  (k3s worker)
+# aarch64 cluster. Node list is derived from /etc/local/config.nix's nodeIPs
+# (one nixosConfiguration per key) — add or remove a node there, not here.
 #
 # Secrets: managed by Doppler, written to /run/secrets/ at boot.
 # =============================================================================
 
 {
-  description = "NixOS cluster — systema / systemb / systemc / systemd / systeme";
+  description = "nixos cluster";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
@@ -27,7 +21,11 @@
 
         mkHost = hostname: nixpkgs.lib.nixosSystem {
           system = "aarch64-linux";
-          specialArgs = { inherit (cfg) nodeIPs adminUser; workerNodes = cfg.workerNodes or []; };
+          specialArgs = {
+            inherit (cfg) nodeIPs adminUser;
+            workerNodes = cfg.workerNodes or [];
+            initNode = cfg.initNode or (builtins.head (builtins.attrNames cfg.nodeIPs));
+          };
           modules = [
             ./hosts/${hostname}
             /etc/local/hardware-configuration.nix
@@ -42,13 +40,8 @@
             { users.users.${cfg.adminUser}.openssh.authorizedKeys.keys = cfg.sshKeys.${hostname}; }
           ];
         };
-      in {
-        systema = mkHost "systema";
-        systemb = mkHost "systemb";
-        systemc = mkHost "systemc";
-        systemd = mkHost "systemd";
-        systeme = mkHost "systeme";
-      };
+      in
+        nixpkgs.lib.genAttrs (builtins.attrNames cfg.nodeIPs) mkHost;
 
   };
 }

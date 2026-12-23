@@ -1,7 +1,6 @@
-{ config, lib, pkgs, nodeIPs, workerNodes, ... }:
+{ config, lib, pkgs, nodeIPs, workerNodes, initNode, ... }:
 
 let
-  initNode   = "systema";
   hostname   = config.networking.hostName;
   isInitNode = hostname == initNode;
   isWorker   = builtins.elem hostname workerNodes;

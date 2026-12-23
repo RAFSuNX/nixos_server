@@ -1,11 +1,18 @@
-# Copy this to config.nix and fill in real values.
-# config.nix is gitignored — never commit it.
+# Copy this to /etc/local/config.nix on each node and fill in real values.
+# This file lives outside the repo entirely — never commit it. See
+# README.md#local-machine-config for why.
 {
   adminUser = "your-username";
+
+  # The node that runs --cluster-init and bootstraps the cluster.
+  # Every other node in nodeIPs joins against this one. Must be a key below.
+  initNode = "systema";
 
   # Nodes that are k3s workers (agent) instead of control-plane (server)
   workerNodes = [ "systemd" "systeme" ];
 
+  # One nixosConfiguration is generated per key here — add or remove a node
+  # by editing this list, nothing else needs to change.
   # Use 0.0.0.0 as placeholder on first install, update after tailscale assigns real IPs
   nodeIPs = {
     systema = "0.0.0.0";
