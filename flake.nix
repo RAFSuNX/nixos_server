@@ -22,14 +22,15 @@
 
     nixosConfigurations =
       let
-        # Local config — gitignored, copy from config.nix.example
-        cfg = import ./config.nix;
+        # Local-only config, lives outside the repo — copy from config.nix.example
+        cfg = import /etc/local/config.nix;
 
         mkHost = hostname: nixpkgs.lib.nixosSystem {
           system = "aarch64-linux";
           specialArgs = { inherit (cfg) nodeIPs adminUser; workerNodes = cfg.workerNodes or []; };
           modules = [
             ./hosts/${hostname}
+            /etc/local/hardware-configuration.nix
             ./modules/common.nix
             ./modules/k3s.nix
             ./modules/glusterfs.nix
