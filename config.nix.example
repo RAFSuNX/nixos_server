@@ -23,7 +23,7 @@
   };
 
   # CA public key that signs admin certificates. Nodes trust it; a cert is
-  # accepted only if it carries the principal "<hostname>-admin".
+  # accepted only if it carries the principal "<hostname>".
   sshCaPublicKey = "ssh-ed25519 AAAA... cluster-ca";
 
   # Per-node SSH public keys for the admin user
