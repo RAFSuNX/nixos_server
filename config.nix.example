@@ -26,12 +26,4 @@
   # accepted only if it carries the principal "<hostname>".
   sshCaPublicKey = "ssh-ed25519 AAAA... cluster-ca";
 
-  # Per-node SSH public keys for the admin user
-  sshKeys = {
-    systema = [ "ssh-ed25519 AAAA... user@host" ];
-    systemb = [ "ssh-ed25519 AAAA... user@host" ];
-    systemc = [ "ssh-ed25519 AAAA... user@host" ];
-    systemd = [ "ssh-ed25519 AAAA... user@host" ];
-    systeme = [ "ssh-ed25519 AAAA... user@host" ];
-  };
 }

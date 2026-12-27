@@ -29,7 +29,6 @@
               ./modules/security.nix
               ./modules/doppler.nix
               ./modules/netbird.nix
-              { users.users.${cfg.adminUser}.openssh.authorizedKeys.keys = cfg.sshKeys.${hostname}; }
             ];
           };
       in
