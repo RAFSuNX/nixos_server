@@ -95,6 +95,7 @@
 
   services.tailscale = {
     enable = true;
+    openFirewall = true;
     authKeyFile = "/run/secrets/tailscale_authkey";
     extraUpFlags = [
       "--advertise-exit-node"
