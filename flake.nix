@@ -23,9 +23,9 @@
               { networking.hostName = hostname; }
               /etc/local/hardware-configuration.nix
               ./modules/common.nix
+              ./modules/doppler.nix
               # Re-enable one at a time once the base system is up.
               # ./modules/security.nix
-              # ./modules/doppler.nix
               # ./modules/netbird.nix
               # ./modules/k3s.nix
               # ./modules/glusterfs.nix
