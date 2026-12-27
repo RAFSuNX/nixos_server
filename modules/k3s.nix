@@ -72,10 +72,8 @@ in
       "tailscaled.service"
       "doppler-secrets.service"
     ];
-    wants = [
-      "tailscaled.service"
-      "doppler-secrets.service"
-    ];
+    wants = [ "tailscaled.service" ];
+    requires = [ "doppler-secrets.service" ];
   };
 
   environment.variables.KUBECONFIG = "/etc/rancher/k3s/k3s.yaml";

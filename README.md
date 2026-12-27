@@ -178,7 +178,7 @@ established immediately.
 
 ## Security
 
-**Firewall** — default REJECT policy. Only SSH is open on public interfaces.
+**Firewall** — default DROP policy. Only SSH is open on public interfaces.
 `tailscale0` is fully trusted.
 
 **fail2ban** — permanent ban after 2 failed SSH attempts. The Tailscale CGNAT

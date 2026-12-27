@@ -11,21 +11,20 @@
   boot.loader = {
     systemd-boot = {
       enable = true;
-      configurationLimit = 1;
+      configurationLimit = 5;
     };
     efi.canTouchEfiVariables = true;
-    timeout = 0;
+    timeout = 3;
   };
 
   networking.networkmanager.enable = true;
-  networking.networkmanager.dns = "none"; # NixOS owns resolv.conf, not NM
+  networking.networkmanager.dns = "none";
   networking.nameservers = [
     "1.1.1.1"
     "1.0.0.1"
     "9.9.9.9"
   ];
 
-  # maps other nodes' tailscale IPs to hostnames, skips self
   networking.hosts = lib.filterAttrs (_ip: names: !(builtins.elem config.networking.hostName names)) (
     lib.mapAttrs' (name: ip: lib.nameValuePair ip [ name ]) nodeIPs
   );
@@ -44,8 +43,7 @@
     ignoreIP = [
       "100.64.0.0/10"
       "10.10.0.0/24"
-      "127.0.0.1/8"
-    ]; # Tailscale CGNAT range, Netbird range
+    ];
     jails.sshd.settings = {
       enabled = true;
       port = "ssh";
@@ -79,7 +77,7 @@
     };
   };
 
-  boot.kernelModules = [ "vxlan" ]; # tcp_bbr auto-loaded by congestion_control sysctl
+  boot.kernelModules = [ "vxlan" ];
 
   boot.kernel.sysctl = {
     "net.ipv4.ip_forward" = 1;
@@ -106,10 +104,8 @@
     ];
   };
 
-  # env var sets MTU inside tailscaled — ip link set loses on tailscale reconnect
   systemd.services.tailscaled.environment.TS_DEBUG_MTU = "8000";
 
-  # UDP GRO forwarding on public NIC — required for Tailscale exit node performance
   networking.localCommands = ''
     iface=$(${pkgs.iproute2}/bin/ip route show default | grep -oP 'dev \K\S+' | head -1)
     ${pkgs.ethtool}/bin/ethtool -K "$iface" rx-udp-gro-forwarding on rx-gro-list off || true

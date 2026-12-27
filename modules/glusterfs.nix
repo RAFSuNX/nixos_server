@@ -1,4 +1,9 @@
-{ pkgs, adminUser, ... }:
+{
+  pkgs,
+  adminUser,
+  initNode,
+  ...
+}:
 
 {
   services.glusterfs.enable = true;
@@ -15,16 +20,13 @@
     "d /mnt/storage       0775 ${adminUser} users -"
   ];
 
-  # noauto — boot-time mount is handled by glusterfs-mount below.
-  # glusterd starts before it reconnects to peers over Tailscale, so a
-  # one-shot mount right after glusterd.service starts fails on join nodes.
   fileSystems."/mnt/storage" = {
     device = "localhost:/storage";
     fsType = "glusterfs";
     options = [
       "noauto"
       "_netdev"
-      "backupvolfile-server=systema"
+      "backupvolfile-server=${initNode}"
     ];
   };
 
