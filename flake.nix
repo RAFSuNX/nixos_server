@@ -26,8 +26,8 @@
               ./modules/doppler.nix
               ./modules/security.nix
               ./modules/netbird.nix
+              ./modules/k3s.nix
               # Re-enable one at a time once the base system is up.
-              # ./modules/k3s.nix
               # ./modules/glusterfs.nix
               # ./modules/longhorn.nix
             ];
