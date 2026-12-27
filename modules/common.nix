@@ -53,7 +53,9 @@
   };
 
   environment.etc."ssh/cluster_ca.pub".text = sshCaPublicKey;
-  environment.etc."ssh/authorized_principals/${adminUser}".text = "${config.networking.hostName}-admin";
+  environment.etc."ssh/authorized_principals/${adminUser}".text = ''
+    ${config.networking.hostName}-admin
+  '';
 
   services.openssh = {
     enable = true;
