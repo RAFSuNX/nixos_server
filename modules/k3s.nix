@@ -23,7 +23,7 @@ let
       IPv6Network = "::/0";
       Backend = {
         Type = "vxlan";
-        MTU = 7950;
+        MTU = 8192;
       };
     }
   );
@@ -33,7 +33,7 @@ let
     "--disable=local-storage"
     "--disable=servicelb"
     "--disable-cloud-controller"
-    "--flannel-iface=tailscale0"
+    "--flannel-iface=nb-wt0"
     "--flannel-conf=${flannelConf}"
     "--node-ip=${nodeIPs.${hostname}}"
     "--advertise-address=${nodeIPs.${hostname}}"
@@ -44,7 +44,7 @@ let
   ++ tlsSans;
 
   agentFlags = [
-    "--flannel-iface=tailscale0"
+    "--flannel-iface=nb-wt0"
     "--node-ip=${nodeIPs.${hostname}}"
     "--node-external-ip=${nodeIPs.${hostname}}"
   ];
@@ -69,10 +69,10 @@ in
 
   systemd.services.k3s = {
     after = [
-      "tailscaled.service"
+      "netbird-wt0.service"
       "doppler-secrets.service"
     ];
-    wants = [ "tailscaled.service" ];
+    wants = [ "netbird-wt0.service" ];
     requires = [ "doppler-secrets.service" ];
   };
 

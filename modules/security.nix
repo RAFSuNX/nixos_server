@@ -3,10 +3,7 @@
 {
   networking.firewall = {
     allowedTCPPorts = [ 22 ];
-    trustedInterfaces = [
-      "tailscale0"
-      "nb-wt0"
-    ];
+    trustedInterfaces = [ "nb-wt0" ];
   };
 
   boot.kernel.sysctl = {

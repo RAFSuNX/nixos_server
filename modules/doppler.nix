@@ -18,8 +18,6 @@
     description = "Fetch secrets from Doppler";
     wantedBy = [ "multi-user.target" ];
     before = [
-      "tailscaled.service"
-      "tailscaled-autoconnect.service"
       "k3s.service"
       "netbird-wt0.service"
     ];
@@ -43,16 +41,12 @@
         }
 
         k3s_token=$(fetch K3S_TOKEN)
-        ts_authkey=$(fetch TAILSCALE_AUTH_KEY)
         nb_setupkey=$(fetch NETBIRD_SETUP_KEY)
         cluster_key=$(fetch CLUSTER_SSH_PRIVATE_KEY)
         cluster_pub=$(fetch CLUSTER_SSH_PUB_KEY)
 
         install -m600 /dev/null /run/secrets/k3s_token
         printf '%s' "$k3s_token" > /run/secrets/k3s_token
-
-        install -m600 /dev/null /run/secrets/tailscale_authkey
-        printf '%s' "$ts_authkey" > /run/secrets/tailscale_authkey
 
         install -m600 /dev/null /run/secrets/netbird_setup_key
         printf '%s' "$nb_setupkey" > /run/secrets/netbird_setup_key

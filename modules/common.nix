@@ -42,7 +42,6 @@
     maxretry = 2;
     bantime = "-1";
     ignoreIP = [
-      "100.64.0.0/10"
       "10.10.0.0/24"
     ];
     jails.sshd.settings = {
@@ -110,19 +109,6 @@
     "net.ipv4.tcp_slow_start_after_idle" = 0;
   };
 
-  services.tailscale = {
-    enable = true;
-    authKeyFile = "/run/secrets/tailscale_authkey";
-    extraUpFlags = [
-      "--advertise-exit-node"
-      "--hostname=${config.networking.hostName}"
-      "--netfilter-mode=off"
-      "--accept-dns=false"
-    ];
-  };
-
-  systemd.services.tailscaled.environment.TS_DEBUG_MTU = "8000";
-
   networking.localCommands = ''
     iface=$(${pkgs.iproute2}/bin/ip route show default | grep -oP 'dev \K\S+' | head -1)
     ${pkgs.ethtool}/bin/ethtool -K "$iface" rx-udp-gro-forwarding on rx-gro-list off || true
@@ -149,7 +135,6 @@
     git
     curl
     iperf3
-    ffmpeg-full
     tmux
     ethtool
   ];

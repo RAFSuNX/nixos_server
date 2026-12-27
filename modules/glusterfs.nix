@@ -11,8 +11,8 @@
   boot.kernelModules = [ "fuse" ];
 
   systemd.services.glusterd = {
-    after = [ "tailscaled.service" ];
-    wants = [ "tailscaled.service" ];
+    after = [ "netbird-wt0.service" ];
+    wants = [ "netbird-wt0.service" ];
   };
 
   systemd.tmpfiles.rules = [
