@@ -22,6 +22,7 @@
 
     config = {
       MTU = 8192;
+      ServerSSHAllowed = false;
       IFaceBlackList = [
         "wt0"
         "wt"
