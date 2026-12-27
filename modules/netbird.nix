@@ -13,7 +13,7 @@
       setupKeyFile = "/run/secrets/netbird_setup_key";
     };
 
-    openFirewall = true;
+    openFirewall = false;
     openInternalFirewall = true;
 
     environment = {
