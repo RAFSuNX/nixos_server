@@ -17,6 +17,7 @@
               inherit (cfg) nodeIPs adminUser;
               workerNodes = cfg.workerNodes or [ ];
               initNode = cfg.initNode or (builtins.head (builtins.attrNames cfg.nodeIPs));
+              sshCaPublicKey = cfg.sshCaPublicKey;
             };
             modules = [
               ./hosts/${hostname}

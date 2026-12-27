@@ -22,6 +22,10 @@
     systeme = "0.0.0.0";
   };
 
+  # CA public key that signs admin certificates. Nodes trust it; a cert is
+  # accepted only if it carries the principal "<hostname>-admin".
+  sshCaPublicKey = "ssh-ed25519 AAAA... cluster-ca";
+
   # Per-node SSH public keys for the admin user
   sshKeys = {
     systema = [ "ssh-ed25519 AAAA... user@host" ];
