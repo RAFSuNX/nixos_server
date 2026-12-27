@@ -16,10 +16,6 @@
     openFirewall = false;
     openInternalFirewall = true;
 
-    environment = {
-      NB_LAZY_CONN = "off";
-    };
-
     config = {
       MTU = 8192;
       ServerSSHAllowed = false;

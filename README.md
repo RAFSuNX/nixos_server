@@ -216,13 +216,9 @@ above.
 ├── .github/
 │   └── workflows/
 │       └── check.yml      CI: evaluates every nixosConfiguration on push/PR.
-├── hosts/
-│   └── <hostname>/
-│       └── default.nix    Just the hostname. Nothing else — hardware config
-│                          lives outside the repo (see above).
 └── modules/
-    ├── common.nix         Shared config: networking, SSH, fail2ban,
-    │                      Tailscale, vnstat, NTP, sysctl tuning.
+    ├── common.nix         Shared config: networking, SSH, SSH CA trust,
+    │                      fail2ban, Tailscale, vnstat, NTP, sysctl tuning.
     ├── k3s.nix            k3s role assignment and cluster flags.
     ├── netbird.nix        Secondary WireGuard mesh (redundancy/testing).
     ├── security.nix       Firewall, kernel hardening, blacklisted modules.
@@ -260,9 +256,7 @@ above.
    starting from the template if the cluster already has nodes.
 6. Add the new hostname to `nodeIPs` (placeholder IP is fine until Tailscale
    assigns a real one) and to `workerNodes` if it should be a worker.
-7. Add the new hostname's SSH public key under `sshKeys`.
-8. Create `hosts/<hostname>/default.nix` (copy an existing one, just the
-   hostname line needs to change).
+7. Sign an SSH certificate for the new hostname (see SETUP.md).
 9. `sudo nixos-rebuild switch --flake /etc/nixos#<hostname> --impure`.
 10. Once Tailscale assigns a real IP (`tailscale ip`), update `nodeIPs` in
     `/etc/local/config.nix` on **every** node (it's per-node local config, not

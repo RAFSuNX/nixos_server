@@ -52,8 +52,19 @@ template:
 scp existing-node:/etc/local/config.nix /tmp/config.nix
 sudo mv /tmp/config.nix /etc/local/config.nix
 ```
-Then add this node's hostname to `nodeIPs` (placeholder IP is fine for now),
-`workerNodes` if it's a worker, and its SSH public key under `sshKeys`.
+Then add this node's hostname to `nodeIPs` (placeholder IP is fine for now)
+and to `workerNodes` if it's a worker.
+
+Admin SSH access needs no per-node key. The node trusts `sshCaPublicKey` and
+accepts any certificate carrying the principal `<hostname>`, so an existing
+cert works the moment this file is in place. Sign one with:
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/cluster/<hostname>/<hostname> -N ""
+ssh-keygen -s ~/.ssh/cluster/ca/cluster_ca -I rafsunx@<hostname> \
+           -n <hostname> -V +52w -O clear -O permit-pty \
+           ~/.ssh/cluster/<hostname>/<hostname>.pub
+```
 
 ### 5. Rebuild
 ```bash
